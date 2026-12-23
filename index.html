@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#111312">
+  <meta name="description" content="Turn your images into colorful ASCII art, right in your browser.">
+  <title>ASCII Wake — Image Studio</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111312'/%3E%3Ctext x='8' y='46' font-family='monospace' font-size='42' fill='%23c9fa66'%3E%23_%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./styles.css">
+  <script src="./app.js" defer></script>
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="./" aria-label="ASCII Wake Image Studio home">
+      <span class="brand-mark">#_</span>
+      <span>ASCII <span class="brand-light">WAKE</span></span>
+    </a>
+    <div class="top-note"><span class="live-dot"></span> YOUR IMAGE STAYS ON YOUR DEVICE</div>
+    <a class="source-link" href="https://github.com/marcoC76/ascii-wake-image-web" target="_blank" rel="noreferrer">SOURCE ↗</a>
+  </header>
+
+  <main>
+    <section class="intro">
+      <div class="eyebrow"><span>01</span> IMAGE TO CHARACTER</div>
+      <h1>Make a little<br><em>pixel poetry.</em></h1>
+      <p class="lede">Turn any image into a living field of characters. Tweak the texture, find your color, make it yours.</p>
+    </section>
+
+    <section class="studio" aria-label="ASCII image editor">
+      <aside class="controls">
+        <div class="panel-heading">
+          <span class="eyebrow"><span>STUDIO</span> / CONTROLS</span>
+          <button id="reset-button" class="text-button" type="button">RESET ↺</button>
+        </div>
+
+        <label id="drop-zone" class="drop-zone" for="image-input">
+          <input id="image-input" type="file" accept="image/*">
+          <span class="upload-icon" aria-hidden="true">↑</span>
+          <span class="drop-title">Drop an image here</span>
+          <span class="drop-subtitle">or <span class="underlined">browse files</span></span>
+          <span id="file-name" class="file-name">PNG · JPG · WEBP · GIF</span>
+        </label>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="density">Character density</label>
+            <output id="density-value" for="density">120</output>
+          </div>
+          <input id="density" type="range" min="40" max="240" value="120">
+          <div class="range-ends"><span>COARSE</span><span>DETAILED</span></div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="ramp">Character set</label>
+            <span class="small-tag">DARK → LIGHT</span>
+          </div>
+          <input id="ramp" class="text-input" type="text" maxlength="48" value="@%#*+=-:. " aria-label="ASCII character ramp, from dark to light">
+          <div class="presets" aria-label="Character set presets">
+            <button type="button" class="preset active" data-ramp="@%#*+=-:. ">CLASSIC</button>
+            <button type="button" class="preset" data-ramp="█▓▒░ ">BLOCKS</button>
+            <button type="button" class="preset" data-ramp="01 ">BINARY</button>
+            <button type="button" class="preset" data-ramp=" .,:;!+*?%S#@">SOFT</button>
+          </div>
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="contrast">Contrast</label>
+            <output id="contrast-value" for="contrast">1.0</output>
+          </div>
+          <input id="contrast" type="range" min="0.5" max="2" value="1" step="0.05">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="hue">Hue shift</label>
+            <output id="hue-value" for="hue">0°</output>
+          </div>
+          <input id="hue" type="range" min="-180" max="180" value="0">
+        </div>
+
+        <div class="control-group">
+          <div class="control-label">
+            <label for="saturation">Saturation</label>
+            <output id="saturation-value" for="saturation">100%</output>
+          </div>
+          <input id="saturation" type="range" min="0" max="200" value="100">
+        </div>
+
+        <div class="color-row">
+          <label class="color-choice" for="background-color">
+            <span class="color-swatch"><input id="background-color" type="color" value="#111312"></span>
+            <span>BACKGROUND<small id="background-value">#111312</small></span>
+          </label>
+          <label class="toggle-choice" for="color-mode">
+            <span>IMAGE COLOR<small>keep source tones</small></span>
+            <input id="color-mode" type="checkbox" checked>
+            <span class="toggle-ui" aria-hidden="true"></span>
+          </label>
+        </div>
+
+        <div class="export-row">
+          <button id="download-button" class="button button-primary" type="button">
+            <span>DOWNLOAD PNG</span><span aria-hidden="true">↓</span>
+          </button>
+          <button id="copy-button" class="button button-secondary" type="button">COPY TEXT</button>
+        </div>
+        <p id="status" class="status" role="status" aria-live="polite"></p>
+      </aside>
+
+      <section class="preview-panel" aria-label="Rendered preview">
+        <div class="preview-toolbar">
+          <div class="preview-title"><span class="live-dot"></span> LIVE PREVIEW</div>
+          <div class="preview-meta"><span id="dimensions">AWAITING IMAGE</span><span class="preview-divider"></span><span>ASCII / COLOR</span></div>
+        </div>
+        <div id="preview-frame" class="preview-frame">
+          <canvas id="preview" aria-label="ASCII art image preview"></canvas>
+          <div id="empty-state" class="empty-state">
+            <div class="empty-art" aria-hidden="true">. : * # @<br> : # @ . :<br># @ . : *<br>@ . : * #</div>
+            <span>YOUR CANVAS IS OPEN</span>
+            <small>Add an image to begin</small>
+          </div>
+        </div>
+        <div class="preview-footer">
+          <span><span class="keycap">DRAG</span> DROP AN IMAGE ANYWHERE</span>
+          <span>RENDERED LOCALLY <span class="privacy-lock">◆</span></span>
+        </div>
+      </section>
+    </section>
+
+    <footer class="page-footer">
+      <span>ASCII WAKE <span class="footer-year">/ IMAGE STUDIO</span></span>
+      <span>SMALL PIXELS. BIG FEELING.</span>
+    </footer>
+  </main>
+</body>
+</html>
