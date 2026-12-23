@@ -1,0 +1,26 @@
+{
+  "id": "./",
+  "name": "ASCII Wake — Image Studio",
+  "short_name": "ASCII Wake",
+  "description": "Make colorful ASCII art from your images, right on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#111312",
+  "theme_color": "#111312",
+  "icons": [
+    {
+      "src": "./icons/ascii-wake-192.png",
+      "sizes": "192x192",
+      "type": "image/png",
+      "purpose": "any"
+    },
+    {
+      "src": "./icons/ascii-wake-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "purpose": "any maskable"
+    }
+  ]
+}

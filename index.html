@@ -5,7 +5,11 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#111312">
   <meta name="description" content="Turn your images into colorful ASCII art, right in your browser.">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="ASCII Wake">
   <title>ASCII Wake — Image Studio</title>
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="apple-touch-icon" href="./icons/ascii-wake-192.png">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23111312'/%3E%3Ctext x='8' y='46' font-family='monospace' font-size='42' fill='%23c9fa66'%3E%23_%3C/text%3E%3C/svg%3E">
   <link rel="stylesheet" href="./styles.css">
   <script src="./app.js" defer></script>
@@ -17,7 +21,10 @@
       <span>ASCII <span class="brand-light">WAKE</span></span>
     </a>
     <div class="top-note"><span class="live-dot"></span> YOUR IMAGE STAYS ON YOUR DEVICE</div>
-    <a class="source-link" href="https://github.com/marcoC76/ascii-wake-image-web" target="_blank" rel="noreferrer">SOURCE ↗</a>
+    <div class="top-actions">
+      <button id="install-button" class="install-button" type="button">INSTALL APP ↓</button>
+      <a class="source-link" href="https://github.com/marcoC76/ascii-wake-image-web" target="_blank" rel="noreferrer">SOURCE ↗</a>
+    </div>
   </header>
 
   <main>
@@ -47,7 +54,7 @@
             <label for="density">Character density</label>
             <output id="density-value" for="density">120</output>
           </div>
-          <input id="density" type="range" min="40" max="240" value="120">
+          <input id="density" type="range" min="40" max="500" value="120">
           <div class="range-ends"><span>COARSE</span><span>DETAILED</span></div>
         </div>
 
@@ -67,10 +74,56 @@
 
         <div class="control-group">
           <div class="control-label">
+              <label for="brightness">Brightness</label>
+              <output id="brightness-value" for="brightness">0</output>
+            </div>
+            <input id="brightness" type="range" min="-100" max="100" value="0">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
             <label for="contrast">Contrast</label>
             <output id="contrast-value" for="contrast">1.0</output>
+            </div>
+            <input id="contrast" type="range" min="0.5" max="2" value="1" step="0.05">
+        </div>
+
+        <div class="control-group">
+            <div class="control-label">
+              <label for="sharpness">Sharpness</label>
+              <output id="sharpness-value" for="sharpness">0</output>
           </div>
-          <input id="contrast" type="range" min="0.5" max="2" value="1" step="0.05">
+            <input id="sharpness" type="range" min="0" max="150" value="0">
+        </div>
+
+        <label class="check-option" for="dither">
+            <input id="dither" type="checkbox">
+            <span class="check-box" aria-hidden="true"></span>
+            <span>Floyd–Steinberg dithering<small>more tonal detail in monochrome</small></span>
+        </label>
+
+        <div class="control-group">
+            <div class="control-label">
+              <label for="export-size">Export resolution</label>
+              <span class="small-tag">LONG EDGE</span>
+            </div>
+            <select id="export-size" class="select-input">
+              <option value="preview">Preview size</option>
+              <option value="2560">2K · 2560 px</option>
+              <option value="3840" selected>4K · 3840 px</option>
+              <option value="6144">6K · 6144 px</option>
+              <option value="7680">8K · 7680 px</option>
+              <option value="max">Maximum · up to 8K</option>
+            </select>
+            <p class="hint">Upscaling makes larger files, not extra source detail. Very large canvases are capped for browser memory.</p>
+        </div>
+
+        <div class="control-group export-format-row">
+            <label for="export-format">File format</label>
+            <select id="export-format" class="select-input">
+              <option value="image/png">PNG · lossless</option>
+              <option value="image/jpeg">JPEG · smaller file</option>
+            </select>
         </div>
 
         <div class="control-group">
@@ -94,6 +147,10 @@
             <span class="color-swatch"><input id="background-color" type="color" value="#111312"></span>
             <span>BACKGROUND<small id="background-value">#111312</small></span>
           </label>
+          <label class="color-choice text-color-choice" for="text-color">
+            <span class="color-swatch"><input id="text-color" type="color" value="#e9f0df"></span>
+            <span>GLYPH<small id="text-value">#E9F0DF</small></span>
+          </label>
           <label class="toggle-choice" for="color-mode">
             <span>IMAGE COLOR<small>keep source tones</small></span>
             <input id="color-mode" type="checkbox" checked>
@@ -103,7 +160,7 @@
 
         <div class="export-row">
           <button id="download-button" class="button button-primary" type="button">
-            <span>DOWNLOAD PNG</span><span aria-hidden="true">↓</span>
+            <span>DOWNLOAD IMAGE</span><span aria-hidden="true">↓</span>
           </button>
           <button id="copy-button" class="button button-secondary" type="button">COPY TEXT</button>
         </div>
@@ -113,7 +170,7 @@
       <section class="preview-panel" aria-label="Rendered preview">
         <div class="preview-toolbar">
           <div class="preview-title"><span class="live-dot"></span> LIVE PREVIEW</div>
-          <div class="preview-meta"><span id="dimensions">AWAITING IMAGE</span><span class="preview-divider"></span><span>ASCII / COLOR</span></div>
+          <div class="preview-meta"><span id="dimensions">AWAITING IMAGE</span><span class="preview-divider"></span><span id="export-dimensions">4K EXPORT</span></div>
         </div>
         <div id="preview-frame" class="preview-frame">
           <canvas id="preview" aria-label="ASCII art image preview"></canvas>
